@@ -2,8 +2,10 @@
 
 資料視覺化 HW3：News Visualization — 「寧養毛孩不生娃？」從少子化到家貓首超家犬，台灣正邁向貓島
 
-- 學號：414085179
-- 姓名：謝源璋
+- 組員名單：
+  - 414085179 謝源璋
+  - 414085052 黃浩祐
+  - 414085222 陳嘉榮
 - GitHub：https://github.com/acsdqscv951478/1151VIS-HW3-414085179-HsiehYuanChang
 - GitHub Pages（線上展示）：https://acsdqscv951478.github.io/1151VIS-HW3-414085179-HsiehYuanChang/
 - YouTube：（待錄製影片上傳後補上）
