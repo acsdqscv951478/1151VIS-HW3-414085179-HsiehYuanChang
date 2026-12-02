@@ -165,10 +165,11 @@ function pctChange(v, base) {
 }
 
 async function main() {
-  const [topo, stats, births] = await Promise.all([
+  const [topo, stats, births, birthsMonthly] = await Promise.all([
     d3.json("data/counties-mercator-10t.json"),
     d3.json("data/stats.json"),
     d3.json("data/births_by_county.json"),
+    d3.json("data/births_monthly.json"),
   ]);
 
   const counties = topojson.feature(topo, topo.objects.counties);
@@ -229,7 +230,7 @@ async function main() {
           showDetail(stats, births, selectedCounty);
           markActive(selectedCounty);
           drawWheelOverlay(stats, births);
-          drawLineChart(stats, births);
+          drawLineChart(stats, birthsMonthly);
         })
         .append("title");
 
@@ -253,7 +254,7 @@ async function main() {
   function updateColors() {
     drawWheelCanvas();
     drawWheelOverlay(stats, births);
-    drawLineChart(stats, births);
+    drawLineChart(stats, birthsMonthly);
 
     d3.selectAll(".county").each(function () {
       const el = d3.select(this);
@@ -282,36 +283,44 @@ async function main() {
   showNational(stats, births);
 }
 
-function drawLineChart(stats, births) {
+function drawLineChart(stats, birthsMonthly) {
   const container = d3.select("#line-chart");
   container.selectAll("*").remove();
 
   const scopeName = selectedCounty || "全國";
-  const series = [
-    {
-      key: "birth",
-      label: `新生兒（×${birthWeight}）`,
-      color: "#d9a404",
-      values: YEARS.map((year) => ({
-        year,
-        value: (selectedCounty ? births[year][selectedCounty] : sumValues(births[year])) * birthWeight,
-        raw: selectedCounty ? births[year][selectedCounty] : sumValues(births[year]),
-      })),
-    },
+  const parseYm = (ym) => {
+    const [y, m] = ym.split("-").map(Number);
+    return new Date(y, m - 1, 1);
+  };
+
+  const monthKeys = Object.keys(birthsMonthly).sort();
+  const birthValues = monthKeys.map((ym) => {
+    const raw = birthsMonthly[ym][scopeName] || 0;
+    return {
+      date: parseYm(ym),
+      ym,
+      raw,
+      value: raw * 12 * birthWeight,
+    };
+  });
+
+  const petSeries = [
     {
       key: "dog",
-      label: "家犬",
+      label: "家犬（兩年調查）",
       color: "#2678c4",
       values: YEARS.map((year) => ({
+        date: new Date(+year, 6, 1),
         year,
         value: selectedCounty ? stats.counties[selectedCounty][year][0] : stats.national[year].dog,
       })),
     },
     {
       key: "cat",
-      label: "家貓",
+      label: "家貓（兩年調查）",
       color: "#e64a19",
       values: YEARS.map((year) => ({
+        date: new Date(+year, 6, 1),
         year,
         value: selectedCounty ? stats.counties[selectedCounty][year][1] : stats.national[year].cat,
       })),
@@ -319,29 +328,42 @@ function drawLineChart(stats, births) {
   ];
 
   const header = container.append("div").attr("class", "line-chart-header");
-  header.append("h3").text(`${scopeName}：新生兒（×${birthWeight}）、家犬、家貓數量變化趨勢（2021–2025）`);
+  header.append("h3").text(`${scopeName}：新生兒（逐月年化 ×${birthWeight}）vs 家犬、家貓數量趨勢（2021–2025）`);
   const legend = header.append("div").attr("class", "line-legend");
-  series.forEach((s) => {
+  [
+    { label: `新生兒（逐月年化 ×${birthWeight}）`, color: "#d9a404" },
+    ...petSeries.map((s) => ({ label: s.label, color: s.color })),
+  ].forEach((s) => {
     const item = legend.append("span").attr("class", "line-legend-item");
     item.append("i").style("background", s.color);
     item.append("span").text(s.label);
   });
 
+  container.append("p")
+    .attr("class", "wheel-hint")
+    .style("margin-bottom", "8px")
+    .text("新生兒為內政部 2021–2025 逐月出生登記數（年化 × 目前權重）；家犬、家貓為農業部每兩年調查一次，故僅有 2021、2023、2025 三期數據。");
+
   const width = 820;
-  const height = 280;
-  const margin = { top: 24, right: 68, bottom: 36, left: 72 };
+  const height = 290;
+  const margin = { top: 24, right: 56, bottom: 36, left: 72 };
   const innerW = width - margin.left - margin.right;
   const innerH = height - margin.top - margin.bottom;
 
   const svg = container.append("svg")
     .attr("viewBox", `0 0 ${width} ${height}`)
     .attr("role", "img")
-    .attr("aria-label", `${scopeName}新生兒、家犬、家貓折線圖`);
+    .attr("aria-label", `${scopeName}新生兒逐月與家犬家貓折線圖`);
 
   const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
 
-  const x = d3.scalePoint().domain(YEARS).range([0, innerW]).padding(0.18);
-  const maxVal = d3.max(series, (s) => d3.max(s.values, (d) => d.value)) || 1;
+  const x = d3.scaleTime()
+    .domain([new Date(2021, 0, 1), new Date(2025, 11, 1)])
+    .range([0, innerW]);
+
+  const maxBirth = d3.max(birthValues, (d) => d.value) || 0;
+  const maxPet = d3.max(petSeries, (s) => d3.max(s.values, (d) => d.value)) || 0;
+  const maxVal = Math.max(maxBirth, maxPet, 1);
   const y = d3.scaleLinear().domain([0, maxVal * 1.15]).nice().range([innerH, 0]);
 
   const formatTick = (d) => (maxVal >= 100000 ? `${(d / 10000).toFixed(0)}萬` : fmt(d));
@@ -354,17 +376,37 @@ function drawLineChart(stats, births) {
   g.append("g")
     .attr("class", "line-axis")
     .attr("transform", `translate(0,${innerH})`)
-    .call(d3.axisBottom(x));
+    .call(d3.axisBottom(x).ticks(d3.timeYear.every(1)).tickFormat(d3.timeFormat("%Y")));
 
   g.append("g")
     .attr("class", "line-axis")
     .call(d3.axisLeft(y).ticks(5).tickFormat(formatTick));
 
   const line = d3.line()
-    .x((d) => x(d.year))
+    .x((d) => x(d.date))
     .y((d) => y(d.value));
 
-  series.forEach((s) => {
+  // 新生兒逐月折線（60 個月）
+  g.append("path")
+    .datum(birthValues)
+    .attr("fill", "none")
+    .attr("stroke", "#d9a404")
+    .attr("stroke-width", 2)
+    .attr("opacity", 0.9)
+    .attr("d", line);
+
+  g.selectAll(".dot-birth")
+    .data(birthValues)
+    .join("circle")
+    .attr("cx", (d) => x(d.date))
+    .attr("cy", (d) => y(d.value))
+    .attr("r", 2.3)
+    .attr("fill", "#d9a404")
+    .append("title")
+    .text((d) => `${d.ym} 新生兒：${fmt(d.raw)} 人／月（年化 ×${birthWeight} = ${fmt(d.value)}）`);
+
+  // 家犬、家貓（2021、2023、2025 三期）
+  petSeries.forEach((s) => {
     g.append("path")
       .datum(s.values)
       .attr("fill", "none")
@@ -375,24 +417,20 @@ function drawLineChart(stats, births) {
     g.selectAll(`.dot-${s.key}`)
       .data(s.values)
       .join("circle")
-      .attr("cx", (d) => x(d.year))
+      .attr("cx", (d) => x(d.date))
       .attr("cy", (d) => y(d.value))
-      .attr("r", 4.5)
+      .attr("r", 5)
       .attr("fill", s.color)
       .attr("stroke", "#fffaf3")
-      .attr("stroke-width", 1.6)
+      .attr("stroke-width", 1.8)
       .append("title")
-      .text((d) =>
-        s.key === "birth"
-          ? `${d.year} 新生兒：${fmt(d.raw)} 人（×${birthWeight} = ${fmt(d.value)}）`
-          : `${d.year} ${s.label}：${fmt(d.value)} 隻`
-      );
+      .text((d) => `${d.year} ${s.label}：${fmt(d.value)} 隻`);
 
     g.selectAll(`.val-${s.key}`)
       .data(s.values)
       .join("text")
-      .attr("x", (d) => x(d.year))
-      .attr("y", (d) => y(d.value) - 9)
+      .attr("x", (d) => x(d.date))
+      .attr("y", (d) => y(d.value) - 10)
       .attr("text-anchor", "middle")
       .attr("class", "line-val")
       .style("fill", s.color)
