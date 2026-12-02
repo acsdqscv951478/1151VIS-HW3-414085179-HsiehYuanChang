@@ -205,6 +205,32 @@ footer { margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 1.
 }
 .slider-row input[type="range"] { flex: 1; max-width: 220px; accent-color: var(--cat); }
 
+.line-chart {
+  margin-top: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.line-chart-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+.line-chart-header h3 { margin: 0; font-size: 16px; }
+.line-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+.line-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.line-legend-item i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; }
+.line-chart svg { width: 100%; height: auto; display: block; }
+.line-grid line { stroke: var(--line); stroke-dasharray: 3 3; }
+.line-grid path { stroke: none; }
+.line-axis path, .line-axis line { stroke: var(--line); }
+.line-axis text { fill: var(--muted); font-size: 12px; }
+.line-val { font-size: 11.5px; font-weight: 700; paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
+
 @media (max-width: 860px) {
   #maps { grid-template-columns: 1fr; }
   .summary { grid-template-columns: 1fr; }

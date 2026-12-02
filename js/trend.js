@@ -28,7 +28,7 @@ const ringColor = d3.scaleLinear()
   .interpolate(d3.interpolateRgb);
 
 let birthWeight = 10;
-let colorBoost = 4.2;
+const colorBoost = 6.0;
 let selectedCounty = null;
 
 // 由 2D 單位圓座標 (x, y) 算出平滑且乾淨的色輪混色
@@ -229,6 +229,7 @@ async function main() {
           showDetail(stats, births, selectedCounty);
           markActive(selectedCounty);
           drawWheelOverlay(stats, births);
+          drawLineChart(stats, births);
         })
         .append("title");
 
@@ -252,6 +253,7 @@ async function main() {
   function updateColors() {
     drawWheelCanvas();
     drawWheelOverlay(stats, births);
+    drawLineChart(stats, births);
 
     d3.selectAll(".county").each(function () {
       const el = d3.select(this);
@@ -263,6 +265,10 @@ async function main() {
         `${name} ${year}：新生兒(×${birthWeight}) ${(p.wb * 100).toFixed(0)}%｜家犬 ${(p.wd * 100).toFixed(0)}%｜家貓 ${(p.wc * 100).toFixed(0)}%`
       );
     });
+
+    if (selectedCounty) {
+      showDetail(stats, births, selectedCounty);
+    }
   }
 
   // 滑桿即時重繪
@@ -271,14 +277,127 @@ async function main() {
     d3.select("#w-val").text(`×${birthWeight}`);
     updateColors();
   });
-  d3.select("#color-boost").on("input", function () {
-    colorBoost = +this.value;
-    d3.select("#b-val").text(colorBoost.toFixed(1));
-    updateColors();
-  });
 
   updateColors();
   showNational(stats, births);
+}
+
+function drawLineChart(stats, births) {
+  const container = d3.select("#line-chart");
+  container.selectAll("*").remove();
+
+  const scopeName = selectedCounty || "全國";
+  const series = [
+    {
+      key: "birth",
+      label: `新生兒（×${birthWeight}）`,
+      color: "#d9a404",
+      values: YEARS.map((year) => ({
+        year,
+        value: (selectedCounty ? births[year][selectedCounty] : sumValues(births[year])) * birthWeight,
+        raw: selectedCounty ? births[year][selectedCounty] : sumValues(births[year]),
+      })),
+    },
+    {
+      key: "dog",
+      label: "家犬",
+      color: "#2678c4",
+      values: YEARS.map((year) => ({
+        year,
+        value: selectedCounty ? stats.counties[selectedCounty][year][0] : stats.national[year].dog,
+      })),
+    },
+    {
+      key: "cat",
+      label: "家貓",
+      color: "#e64a19",
+      values: YEARS.map((year) => ({
+        year,
+        value: selectedCounty ? stats.counties[selectedCounty][year][1] : stats.national[year].cat,
+      })),
+    },
+  ];
+
+  const header = container.append("div").attr("class", "line-chart-header");
+  header.append("h3").text(`${scopeName}：新生兒（×${birthWeight}）、家犬、家貓數量變化趨勢（2021–2025）`);
+  const legend = header.append("div").attr("class", "line-legend");
+  series.forEach((s) => {
+    const item = legend.append("span").attr("class", "line-legend-item");
+    item.append("i").style("background", s.color);
+    item.append("span").text(s.label);
+  });
+
+  const width = 820;
+  const height = 280;
+  const margin = { top: 24, right: 68, bottom: 36, left: 72 };
+  const innerW = width - margin.left - margin.right;
+  const innerH = height - margin.top - margin.bottom;
+
+  const svg = container.append("svg")
+    .attr("viewBox", `0 0 ${width} ${height}`)
+    .attr("role", "img")
+    .attr("aria-label", `${scopeName}新生兒、家犬、家貓折線圖`);
+
+  const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+
+  const x = d3.scalePoint().domain(YEARS).range([0, innerW]).padding(0.18);
+  const maxVal = d3.max(series, (s) => d3.max(s.values, (d) => d.value)) || 1;
+  const y = d3.scaleLinear().domain([0, maxVal * 1.15]).nice().range([innerH, 0]);
+
+  const formatTick = (d) => (maxVal >= 100000 ? `${(d / 10000).toFixed(0)}萬` : fmt(d));
+  const formatLabel = (d) => (maxVal >= 100000 ? wan(d) : fmt(Math.round(d)));
+
+  g.append("g")
+    .attr("class", "line-grid")
+    .call(d3.axisLeft(y).ticks(5).tickSize(-innerW).tickFormat(""));
+
+  g.append("g")
+    .attr("class", "line-axis")
+    .attr("transform", `translate(0,${innerH})`)
+    .call(d3.axisBottom(x));
+
+  g.append("g")
+    .attr("class", "line-axis")
+    .call(d3.axisLeft(y).ticks(5).tickFormat(formatTick));
+
+  const line = d3.line()
+    .x((d) => x(d.year))
+    .y((d) => y(d.value));
+
+  series.forEach((s) => {
+    g.append("path")
+      .datum(s.values)
+      .attr("fill", "none")
+      .attr("stroke", s.color)
+      .attr("stroke-width", 2.8)
+      .attr("d", line);
+
+    g.selectAll(`.dot-${s.key}`)
+      .data(s.values)
+      .join("circle")
+      .attr("cx", (d) => x(d.year))
+      .attr("cy", (d) => y(d.value))
+      .attr("r", 4.5)
+      .attr("fill", s.color)
+      .attr("stroke", "#fffaf3")
+      .attr("stroke-width", 1.6)
+      .append("title")
+      .text((d) =>
+        s.key === "birth"
+          ? `${d.year} 新生兒：${fmt(d.raw)} 人（×${birthWeight} = ${fmt(d.value)}）`
+          : `${d.year} ${s.label}：${fmt(d.value)} 隻`
+      );
+
+    g.selectAll(`.val-${s.key}`)
+      .data(s.values)
+      .join("text")
+      .attr("x", (d) => x(d.year))
+      .attr("y", (d) => y(d.value) - 9)
+      .attr("text-anchor", "middle")
+      .attr("class", "line-val")
+      .style("fill", s.color)
+      .text((d) => formatLabel(d.value));
+  });
 }
 
 function renderSummary(stats, births) {
