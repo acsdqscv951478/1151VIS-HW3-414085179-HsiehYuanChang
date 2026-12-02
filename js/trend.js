@@ -1,6 +1,27 @@
 const YEARS = ["2021", "2023", "2025"];
 const BASE = "2021";
 
+const POLICIES = {
+  "2021": {
+    birthTitle: "0–6 歲國家一起養加碼（8 月）",
+    birthDesc: "育兒津貼調高至 3,500 元／月（2 胎 4,000、3 胎 4,500），托育補助同步加碼。",
+    petTitle: "僅強制家犬登記、市話抽樣",
+    petDesc: "家貓尚未強制晶片登記；當年農業部家犬貓電訪仍以市話抽樣為主。",
+  },
+  "2023": {
+    birthTitle: "育兒津貼與托育補助取消排富（1 月）",
+    birthDesc: "全面不排富（第 1 胎 5,000～第 3 胎 7,000 元／月），少子化預算首破千億。",
+    petTitle: "農業部成立動物保護司（8 月）",
+    petDesc: "首度設立專責動保司強化寵物管理；家犬貓調查自該年起納入行動電話樣本。",
+  },
+  "2025": {
+    birthTitle: "高額托育補助全面運作",
+    birthDesc: "公共化托育每月 7,000 元起、準公共 13,000 元起，但全台新生兒仍跌破 11 萬。",
+    petTitle: "家貓強制晶片登記上路（1 月）",
+    petDesc: "家貓納入應登記寵物（2025 緩衝期、2026 起開罰），登記率升至 66.48%。",
+  },
+};
+
 // 三個頂點在圓盤上的角度（弧度）：新生兒(上)、家貓(右下)、家犬(左下)
 const ANG = {
   birth: -Math.PI / 2,
@@ -200,7 +221,18 @@ async function main() {
       const panel = d3.select(this);
       const catCount = catCountyCount(stats, year);
 
-      panel.append("h2").text(year);
+      const head = panel.append("div").attr("class", "year-head");
+      head.append("h2").text(year);
+      const badge = head.append("span").attr("class", "policy-badge").text("政策背景 ⓘ");
+      const pol = POLICIES[year];
+      const pop = badge.append("div").attr("class", "policy-popover");
+      pop.append("div").attr("class", "policy-block birth").html(
+        `<strong>新生兒政策｜${pol.birthTitle}</strong><p>${pol.birthDesc}</p>`
+      );
+      pop.append("div").attr("class", "policy-block pet").html(
+        `<strong>貓狗政策｜${pol.petTitle}</strong><p>${pol.petDesc}</p>`
+      );
+
       panel.append("p").attr("class", "sub").text(
         `貓較多 ${catCount}／22 縣市 · 全國新生兒 ${fmt(sumValues(births[year]))} 人`
       );

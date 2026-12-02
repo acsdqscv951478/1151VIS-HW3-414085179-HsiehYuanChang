@@ -231,6 +231,74 @@ footer { margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 1.
 .line-axis text { fill: var(--muted); font-size: 12px; }
 .line-val { font-size: 11.5px; font-weight: 700; paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
 
+.year-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.policy-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: #f5efe4;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 9px;
+  cursor: help;
+}
+.policy-badge:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.policy-popover {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 270px;
+  z-index: 30;
+  background: #fffdf9;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 10px 26px rgba(31, 37, 42, 0.14);
+  text-align: left;
+  cursor: default;
+}
+.policy-badge:hover .policy-popover {
+  display: grid;
+  gap: 8px;
+}
+.policy-block {
+  border-radius: 7px;
+  padding: 8px 10px;
+  border-left: 3.5px solid transparent;
+}
+.policy-block strong {
+  display: block;
+  font-size: 12.5px;
+  margin-bottom: 3px;
+  color: var(--ink);
+}
+.policy-block p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.policy-block.birth {
+  background: #fdf6dc;
+  border-left-color: #d9a404;
+}
+.policy-block.pet {
+  background: #fbeee8;
+  border-left-color: #e64a19;
+}
+
 @media (max-width: 860px) {
   #maps { grid-template-columns: 1fr; }
   .summary { grid-template-columns: 1fr; }
