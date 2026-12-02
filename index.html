@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>不生小孩，跑去養貓狗了嗎？</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="kicker">新聞視覺化 · 用 D3.js 畫在台灣縣市上 · <a href="trend.html">看「圓形動態調色盤」趨勢版本</a></p>
+        <h1>不生小孩，跑去養貓狗了嗎？</h1>
+        <p class="lead">
+          新聞先把新生兒和貓狗登記放在一起比。地圖接著回答下一句：多出來的毛孩是貓還是狗，而且是從哪些縣市開始變的。
+        </p>
+      </header>
+
+      <section class="legend" aria-label="圖例">
+        <span><i class="swatch cat"></i>家貓較多</span>
+        <span><i class="swatch dog"></i>家犬較多</span>
+        <span><i class="swatch close"></i>兩邊差距不到 500 隻</span>
+        <span><i class="dot"></i>2025 年圓點：每 1 名新生兒，對應幾隻新登記貓狗（只標六都）</span>
+      </section>
+
+      <section id="maps" aria-label="三年縣市地圖"></section>
+      <section id="detail" aria-live="polite"></section>
+
+      <footer>
+        <p>
+          顏色使用農業部 110、112、114 年家犬／家貓電話推估，不是登記清冊。圓點使用 2025 年 1–11 月貓狗新登記與出生數，出處是 ETtoday 引住商機構彙整的內政部、農業部資料。點縣市可看三年數字。
+        </p>
+      </footer>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
