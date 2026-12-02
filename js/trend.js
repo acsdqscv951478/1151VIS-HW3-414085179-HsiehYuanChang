@@ -487,7 +487,7 @@ function renderSummary(stats, births) {
       <span class="card-note">2021 → 2025 年，21／22 縣市減少</span>
     </div>
     <div class="card">
-      <span class="card-label">家犬＋家貓（電話推估）</span>
+      <span class="card-label">家犬＋家貓</span>
       <strong>${wan(p21)} → ${wan(p25)}</strong>
       <span class="card-delta up">${signed(pctChange(p25, p21))}</span>
       <span class="card-note">2021 → 2025 年，19／22 縣市增加</span>
@@ -520,7 +520,7 @@ function showNational(stats, births) {
     <h3>點任一縣市，看它在圓形調色盤上的移動軌跡</h3>
     <p>目前圓形色盤上畫的是「全國」從 21 → 23 → 25 的移動方向。點任一縣市可切換成該縣市。</p>
     <table>
-      <thead><tr><th>年份</th><th class="num">新生兒（登記）</th><th class="num">家犬（推估）</th><th class="num">家貓（推估）</th><th class="num">家貓佔比</th><th class="num">貓較多縣市</th></tr></thead>
+      <thead><tr><th>年份</th><th class="num">新生兒（登記）</th><th class="num">家犬</th><th class="num">家貓</th><th class="num">家貓佔比</th><th class="num">貓較多縣市</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
   `);
