@@ -3,37 +3,56 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>不生小孩，跑去養貓狗了嗎？</title>
+    <title>「寧養毛孩不生娃？」從少子化到家貓首超家犬，台灣正邁向貓島</title>
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
     <main>
       <header>
-        <p class="kicker">新聞視覺化 · 用 D3.js 畫在台灣縣市上 · <a href="trend.html">看「圓形動態調色盤」趨勢版本</a></p>
-        <h1>不生小孩，跑去養貓狗了嗎？</h1>
+        <p class="kicker">新聞視覺化 · 圓形動態調色盤（D3.js）</p>
+        <h1>「寧養毛孩不生娃？」從少子化到家貓首超家犬，台灣正邁向貓島</h1>
         <p class="lead">
-          新聞先把新生兒和貓狗登記放在一起比。地圖接著回答下一句：多出來的毛孩是貓還是狗，而且是從哪些縣市開始變的。
+          新聞報導「毛小孩數量超車新生兒、全國家貓 174 萬隻首度超過家犬」。這張地圖把<strong>新生兒（黃）</strong>、<strong>家犬（藍）</strong>、<strong>家貓（橘紅）</strong>放在同一個圓形調色盤上混色，從 2021 到 2025，看台灣怎麼從藍綠／青色一路往橘紅移動。
         </p>
       </header>
 
-      <section class="legend" aria-label="圖例">
-        <span><i class="swatch cat"></i>家貓較多</span>
-        <span><i class="swatch dog"></i>家犬較多</span>
-        <span><i class="swatch close"></i>兩邊差距不到 500 隻</span>
-        <span><i class="dot"></i>2025 年圓點：每 1 名新生兒，對應幾隻新登記貓狗（只標六都）</span>
+      <section id="summary" class="summary" aria-label="全國變化"></section>
+
+      <section class="wheel-panel" aria-label="圓形調色盤與動態控制">
+        <div class="wheel-box">
+          <canvas id="wheel-canvas" width="220" height="220"></canvas>
+          <svg id="wheel-overlay" viewBox="0 0 220 220" width="220" height="220" aria-label="圓形調色盤座標"></svg>
+        </div>
+
+        <div class="wheel-controls">
+          <h3>動態調整調色盤</h3>
+          <p class="wheel-hint">
+            因為新生兒人數比貓狗推估少約 10 倍，預設將新生兒權重設為 <strong>×10</strong>，讓三者在 2021 年勢均力敵。你可拖動滑桿即時重繪色盤與地圖；<strong>點任一縣市</strong>會在左邊色盤畫出它 2021 → 2025 的移動軌跡。
+          </p>
+          <label class="slider-row">
+            <span>新生兒權重：<strong id="w-val">×10</strong></span>
+            <input id="birth-weight" type="range" min="1" max="20" step="1" value="10" />
+          </label>
+          <label class="slider-row">
+            <span>色彩張力：<strong id="b-val">4.2</strong></span>
+            <input id="color-boost" type="range" min="1.5" max="6.0" step="0.3" value="4.2" />
+          </label>
+        </div>
       </section>
 
-      <section id="maps" aria-label="三年縣市地圖"></section>
+      <section id="maps" aria-label="三年調色盤縣市地圖"></section>
       <section id="detail" aria-live="polite"></section>
 
       <footer>
         <p>
-          顏色使用農業部 110、112、114 年家犬／家貓電話推估，不是登記清冊。圓點使用 2025 年 1–11 月貓狗新登記與出生數，出處是 ETtoday 引住商機構彙整的內政部、農業部資料。點縣市可看三年數字。
+          新生兒：內政部戶政司「出生登記數（按登記日期）」，110、112、114 年各縣市加總（全國 153,820／135,571／107,812）。
+          貓狗：農業部家犬貓電話推估（110、112、114 年），每兩年調查一次，屬抽樣推估而非登記清冊。
+          調色盤上的顏色由「新生兒 × 權重、家犬、家貓」三者佔比連續混色而成。
         </p>
       </footer>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
     <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-    <script src="js/main.js"></script>
+    <script src="js/trend.js"></script>
   </body>
 </html>
