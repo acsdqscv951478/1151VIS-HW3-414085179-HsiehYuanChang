@@ -221,10 +221,25 @@ footer { margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 1.
   margin-bottom: 8px;
 }
 .line-chart-header h3 { margin: 0; font-size: 16px; }
-.line-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
-.line-legend-item { display: inline-flex; align-items: center; gap: 6px; }
-.line-legend-item i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; }
-.line-chart svg { width: 100%; height: auto; display: block; }
+.line-chart-body {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.line-chart-body svg { flex: 1; min-width: 0; height: auto; display: block; }
+.line-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 185px;
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--ink);
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.line-legend-item { display: flex; align-items: center; gap: 8px; line-height: 1.35; }
+.line-legend-item i { display: inline-block; width: 14px; height: 3.5px; border-radius: 2px; flex-shrink: 0; }
 .line-grid line { stroke: var(--line); stroke-dasharray: 3 3; }
 .line-grid path { stroke: none; }
 .line-axis path, .line-axis line { stroke: var(--line); }

@@ -361,31 +361,34 @@ function drawLineChart(stats, birthsMonthly) {
 
   const header = container.append("div").attr("class", "line-chart-header");
   header.append("h3").text(`${scopeName}：新生兒（逐月年化 ×${birthWeight}）vs 家犬、家貓數量趨勢（2021–2025）`);
-  const legend = header.append("div").attr("class", "line-legend");
-  [
-    { label: `新生兒（逐月年化 ×${birthWeight}）`, color: "#d9a404" },
-    ...petSeries.map((s) => ({ label: s.label, color: s.color })),
-  ].forEach((s) => {
-    const item = legend.append("span").attr("class", "line-legend-item");
-    item.append("i").style("background", s.color);
-    item.append("span").text(s.label);
-  });
 
   container.append("p")
     .attr("class", "wheel-hint")
     .style("margin-bottom", "8px")
     .text("新生兒為內政部 2021–2025 逐月出生登記數（年化 × 目前權重）；家犬、家貓為農業部每兩年調查一次，故僅有 2021、2023、2025 三期數據。");
 
-  const width = 820;
+  const body = container.append("div").attr("class", "line-chart-body");
+
+  const width = 680;
   const height = 290;
-  const margin = { top: 24, right: 56, bottom: 36, left: 72 };
+  const margin = { top: 24, right: 20, bottom: 36, left: 64 };
   const innerW = width - margin.left - margin.right;
   const innerH = height - margin.top - margin.bottom;
 
-  const svg = container.append("svg")
+  const svg = body.append("svg")
     .attr("viewBox", `0 0 ${width} ${height}`)
     .attr("role", "img")
     .attr("aria-label", `${scopeName}新生兒逐月與家犬家貓折線圖`);
+
+  const legend = body.append("div").attr("class", "line-legend");
+  [
+    { label: `新生兒（逐月年化 ×${birthWeight}）`, color: "#d9a404" },
+    ...petSeries.map((s) => ({ label: s.label, color: s.color })),
+  ].forEach((s) => {
+    const item = legend.append("div").attr("class", "line-legend-item");
+    item.append("i").style("background", s.color);
+    item.append("span").text(s.label);
+  });
 
   const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
 
